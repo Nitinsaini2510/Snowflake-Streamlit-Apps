@@ -1,0 +1,15 @@
+definition_version: 2
+entities:
+  app:
+    type: streamlit
+    identifier:
+      name: <% ctx.env.APP_NAME %>
+      database: <% ctx.env.SF_DB %>
+      schema: <% ctx.env.SF_SCHEMA %>
+    title: CI/CD Test App
+    query_warehouse: <% ctx.env.SF_WH %>
+    main_file: streamlit_app.py
+    artifacts:
+      - streamlit_app.py
+      - logic.py
+      - environment.yml
