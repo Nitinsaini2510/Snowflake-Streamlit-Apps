@@ -3,7 +3,7 @@ dialect = snowflake
 templater = placeholder
 # DDL-heavy app scripts: don't fail on long lines / keyword capitalisation.
 # RF04: writeback tables mirror gold column names (e.g. RESULT), which may be keywords.
-exclude_rules = LT05, CP01, CP02, RF04
+exclude_rules = LT05, CP01, CP02, RF04, LT12
 
 [sqlfluff:templater:placeholder]
 # Snowflake CLI template syntax: <% db %>, <% schema %>
