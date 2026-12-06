@@ -1,0 +1,8 @@
+# Code owners. Enable "Require review from Code Owners" on dev and main.
+# Platform owns pipelines and infra; app teams own their app folder.
+*                       @Nitinsaini2510
+/.github/               @Nitinsaini2510
+/infra/                 @Nitinsaini2510
+/scripts/               @Nitinsaini2510
+/templates/             @Nitinsaini2510
+/apps/test_app/         @Nitinsaini2510
