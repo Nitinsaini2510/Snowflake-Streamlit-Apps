@@ -1,0 +1,67 @@
+name: Deploy one app to one environment
+
+# Reusable worker. Logs in with OIDC (no secrets), runs the app's sql/, deploys the Streamlit.
+on:
+  workflow_call:
+    inputs:
+      environment: { type: string, required: true }   # test | prod (part of the OIDC subject)
+      app:         { type: string, required: true }   # folder under apps/
+      ref:         { type: string, required: true }
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    name: ${{ inputs.app }} -> ${{ inputs.environment }}
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    env:
+      # read by every `snow ... -x` (temporary connection); values come from the GitHub Environment
+      SNOWFLAKE_ACCOUNT:   ${{ vars.SNOWFLAKE_ACCOUNT }}
+      SNOWFLAKE_ROLE:      ${{ vars.SF_ROLE }}
+      SNOWFLAKE_WAREHOUSE: ${{ vars.SF_WH }}
+      SNOWFLAKE_DATABASE:  ${{ vars.SF_DB }}
+      SNOWFLAKE_SCHEMA:    ${{ vars.SF_SCHEMA }}
+      # read by apps/<app>/snowflake.yml via <% ctx.env.* %>
+      SF_DB:     ${{ vars.SF_DB }}
+      SF_SCHEMA: ${{ vars.SF_SCHEMA }}
+      SF_WH:     ${{ vars.SF_WH }}
+      APP_DIR:   ${{ inputs.app }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+
+      - uses: snowflakedb/snowflake-actions@v3
+        with:
+          use-oidc: true
+
+      - name: App object name (folder name upper-cased)
+        run: echo "APP_NAME=$(echo "$APP_DIR" | tr '[:lower:]-' '[:upper:]_')" >> "$GITHUB_ENV"
+
+      - name: Connection test
+        run: snow connection test -x
+
+      - name: App SQL (apps/<app>/sql/*.sql in name order; idempotent)
+        run: |
+          shopt -s nullglob
+          for f in apps/$APP_DIR/sql/*.sql; do
+            echo "== $f"
+            snow sql -x -D "db=$SF_DB" -D "schema=$SF_SCHEMA" -f "$f"
+          done
+
+      - name: Deploy Streamlit
+        working-directory: apps/${{ inputs.app }}
+        run: snow streamlit deploy --replace -x
+
+      - name: Grant viewer role (optional, if SF_VIEWER_ROLE is set)
+        if: vars.SF_VIEWER_ROLE != ''
+        run: snow sql -x -q "GRANT USAGE ON STREAMLIT $SF_DB.$SF_SCHEMA.$APP_NAME TO ROLE ${{ vars.SF_VIEWER_ROLE }}"
+
+      - name: Smoke test
+        run: |
+          snow sql -x -q "SHOW STREAMLITS LIKE '$APP_NAME' IN SCHEMA $SF_DB.$SF_SCHEMA"
+          echo "### Deployed \`$APP_NAME\` to \`$SF_DB.$SF_SCHEMA\` (${{ inputs.environment }}) @ \`${{ inputs.ref }}\`" >> "$GITHUB_STEP_SUMMARY"
