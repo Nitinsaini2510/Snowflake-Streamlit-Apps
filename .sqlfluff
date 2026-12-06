@@ -1,0 +1,12 @@
+[sqlfluff]
+dialect = snowflake
+templater = placeholder
+# DDL-heavy app scripts: don't fail on long lines / keyword capitalisation.
+# RF04: writeback tables mirror gold column names (e.g. RESULT), which may be keywords.
+exclude_rules = LT05, CP01, CP02, RF04
+
+[sqlfluff:templater:placeholder]
+# Snowflake CLI template syntax: <% db %>, <% schema %>
+param_regex = <%\s*(?P<param_name>\w+)\s*%>
+db = LINT_DB
+schema = LINT_SCHEMA

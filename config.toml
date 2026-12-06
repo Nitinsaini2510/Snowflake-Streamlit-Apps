@@ -1,0 +1,6 @@
+# Snowflake CLI reference config - NO SECRETS, safe to commit.
+# CI ignores this: every `snow` command runs with -x (temporary connection from env vars + OIDC).
+# Locally, create your own connection with `snow connection add` (SSO / externalbrowser).
+default_connection_name = "default"
+
+[connections.default]

@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+output/
+# never commit credentials
+*.p8
+*.pem
+.env
+connections.toml
+.streamlit/secrets.toml
