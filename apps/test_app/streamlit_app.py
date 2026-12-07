@@ -17,7 +17,7 @@ session = get_active_session()
 env = env_from_db(session.get_current_database())
 gold = gold_table(env)
 
-st.title(f"CI/CD Test App - {VERSION}")
+st.title(f"CI/CD Test App STREAMLIT  - {VERSION}")
 c1, c2 = st.columns(2)
 c1.metric("Environment", env)
 c2.metric("Signed in as", session.sql("SELECT CURRENT_USER()").collect()[0][0])
